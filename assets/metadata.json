@@ -1,0 +1,9 @@
+{
+  "uuid": "stage-manager@local",
+  "name": "Stage Manager (MVP)",
+  "description": "macOS Stage Manager-style window staging, live 3D thumbnail strip, and app grouping for GNOME Shell.",
+  "shell-version": [
+    "51"
+  ],
+  "version": 1
+}

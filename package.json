@@ -1,0 +1,17 @@
+{
+  "name": "stage-manager-gnome",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "macOS Stage Manager-style GNOME Shell extension written in TypeScript",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && cp assets/metadata.json assets/stylesheet.css stage-manager@local/",
+    "pack": "bun run build && gnome-extensions pack stage-manager@local --extra-source=stageModel.js --extra-source=stripView.js --force --out-dir .",
+    "install:ext": "bun run build && ./install.sh"
+  },
+  "devDependencies": {
+    "@girs/gnome-shell": "^51.0.1",
+    "typescript": "^7.1.2"
+  }
+}
