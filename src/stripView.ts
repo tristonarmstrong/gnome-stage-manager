@@ -251,39 +251,45 @@ export class StripView {
             height: thumbH,
             reactive: true,
             can_focus: false,
-            clip_to_allocation: true,
         });
+
+        const pad = Math.round(5 * scale);
+        const innerW = Math.max(1, thumbW - pad * 2);
+        const innerH = Math.max(1, thumbH - pad * 2);
 
         const previewStage = new Clutter.Actor({
             width: thumbW,
             height: thumbH,
-            clip_to_allocation: true,
         });
 
         if (group.windows.length > 1) {
             const backWin = group.windows[group.windows.length - 2];
             if (backWin) {
-                const backClone = this._createScaledClone(backWin, thumbW * 0.82, thumbH * 0.82);
-                if (backClone) {
-                    backClone.set_position(
-                        Math.round((thumbW - backClone.width) * 0.5 + 10 * scale),
-                        Math.round((thumbH - backClone.height) * 0.5 - 6 * scale)
+                const backThumb = this._createCroppedThumbnail(
+                    backWin,
+                    innerW * 0.84,
+                    innerH * 0.84
+                );
+                if (backThumb) {
+                    backThumb.set_position(
+                        Math.round((thumbW - backThumb.width) * 0.5 + 8 * scale),
+                        Math.round((thumbH - backThumb.height) * 0.5 - 4 * scale)
                     );
-                    backClone.opacity = 185;
-                    previewStage.add_child(backClone);
+                    backThumb.opacity = 185;
+                    previewStage.add_child(backThumb);
                 }
             }
         }
 
-        const frontClone = this._createScaledClone(primaryWin, thumbW - 8 * scale, thumbH - 8 * scale);
-        if (frontClone) {
-            const offsetX = group.windows.length > 1 ? -6 * scale : 0;
-            const offsetY = group.windows.length > 1 ? 4 * scale : 0;
-            frontClone.set_position(
-                Math.round((thumbW - frontClone.width) * 0.5 + offsetX),
-                Math.round((thumbH - frontClone.height) * 0.5 + offsetY)
+        const frontThumb = this._createCroppedThumbnail(primaryWin, innerW, innerH);
+        if (frontThumb) {
+            const offsetX = group.windows.length > 1 ? -5 * scale : 0;
+            const offsetY = group.windows.length > 1 ? 3 * scale : 0;
+            frontThumb.set_position(
+                Math.round((thumbW - frontThumb.width) * 0.5 + offsetX),
+                Math.round((thumbH - frontThumb.height) * 0.5 + offsetY)
             );
-            previewStage.add_child(frontClone);
+            previewStage.add_child(frontThumb);
         }
 
         thumbButton.set_child(previewStage);
@@ -376,27 +382,53 @@ export class StripView {
         return cardRoot;
     }
 
-    private _createScaledClone(metaWindow: Meta.Window, maxW: number, maxH: number): Clutter.Clone | null {
+    /**
+     * Clones a window actor and crops out its invisible CSD drop-shadow margins
+     * (the difference between buffer_rect and frame_rect) so thumbnails look crisp.
+     */
+    private _createCroppedThumbnail(
+        metaWindow: Meta.Window,
+        maxW: number,
+        maxH: number
+    ): Clutter.Actor | null {
         const windowActor = metaWindow.get_compositor_private() as Meta.WindowActor | null;
         if (!windowActor)
             return null;
 
-        let [w, h] = windowActor.get_size();
-        if (w <= 0 || h <= 0) {
-            const rect = metaWindow.get_frame_rect();
-            w = rect.width || 800;
-            h = rect.height || 600;
-        }
+        const frameRect = metaWindow.get_frame_rect();
+        const bufferRect = metaWindow.get_buffer_rect();
 
-        const ratio = Math.min(1.0, maxW / w, maxH / h);
+        const [actorW, actorH] = windowActor.get_size();
+        const bufW = bufferRect.width > 0 ? bufferRect.width : (actorW > 0 ? actorW : 800);
+        const bufH = bufferRect.height > 0 ? bufferRect.height : (actorH > 0 ? actorH : 600);
+        const frameW = frameRect.width > 0 ? frameRect.width : bufW;
+        const frameH = frameRect.height > 0 ? frameRect.height : bufH;
+
+        const ratio = Math.min(1.0, maxW / frameW, maxH / frameH);
+        const viewW = Math.max(1, Math.round(frameW * ratio));
+        const viewH = Math.max(1, Math.round(frameH * ratio));
+
+        const offsetX = Math.max(0, frameRect.x - bufferRect.x);
+        const offsetY = Math.max(0, frameRect.y - bufferRect.y);
+
+        const viewport = new Clutter.Actor({
+            width: viewW,
+            height: viewH,
+            clip_to_allocation: true,
+        });
+
         const clone = new Clutter.Clone({
             source: windowActor,
-            width: Math.max(1, Math.round(w * ratio)),
-            height: Math.max(1, Math.round(h * ratio)),
+            x: -Math.round(offsetX * ratio),
+            y: -Math.round(offsetY * ratio),
+            width: Math.max(1, Math.round(bufW * ratio)),
+            height: Math.max(1, Math.round(bufH * ratio)),
         });
 
         Shell.util_set_hidden_from_pick(clone, true);
-        return clone;
+        Shell.util_set_hidden_from_pick(viewport, true);
+        viewport.add_child(clone);
+        return viewport;
     }
 
     private _onPointerHoverChanged(): void {

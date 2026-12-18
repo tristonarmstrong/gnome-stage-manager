@@ -1,5 +1,5 @@
 .stage-manager-strip {
-    padding: 12px 10px 12px 14px;
+    padding: 16px 24px 16px 18px;
     spacing: 14px;
 }
 
@@ -11,59 +11,56 @@
 }
 
 .stage-manager-thumb-frame {
-    background-color: rgba(24, 26, 32, 0.72);
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    background-color: rgba(24, 26, 32, 0.78);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
 }
 
 .stage-manager-card:hover .stage-manager-thumb-frame {
-    border-color: rgba(255, 255, 255, 0.42);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
 }
 
 .stage-manager-app-badge {
-    background-color: rgba(28, 30, 38, 0.85);
-    border-radius: 9px;
+    background-color: rgba(26, 28, 36, 0.92);
+    border-radius: 8px;
     padding: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .stage-manager-count-pill {
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.94);
     color: #16181d;
     font-size: 10px;
     font-weight: 700;
     border-radius: 99px;
     padding: 1px 6px;
     margin: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .stage-manager-merge-btn {
-    background-color: rgba(30, 34, 42, 0.92);
+    background-color: rgba(30, 34, 42, 0.94);
     color: #ffffff;
     border-radius: 99px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     width: 24px;
     height: 24px;
     margin: 6px;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
     transition-duration: 120ms;
 }
 
 .stage-manager-merge-btn:hover {
     background-color: #3584e4;
-    border-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(255, 255, 255, 0.7);
 }
 
 .stage-manager-card-label {
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.94);
     font-size: 11px;
     font-weight: 600;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-    margin-top: 4px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    margin-top: 5px;
     max-width: 156px;
 }
 
