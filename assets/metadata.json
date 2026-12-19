@@ -2,6 +2,7 @@
   "uuid": "stage-manager@klectr.dev",
   "name": "Klectr Stage Manager",
   "description": "Stage-based window management for GNOME Shell with live GPU-rounded 3D thumbnails, two-way drag-and-drop grouping and reordering, and expressive spring animations.",
+  "url": "https://github.com/tristonarmstrong/gnome-stage-manager",
   "shell-version": [
     "51"
   ]
