@@ -1,38 +1,19 @@
-<div align="center">
-
 # 🪟 Klectr Stage Manager
 
 **Zero-config, stage-based window management for GNOME Shell 51.**
 *Live GPU-rounded 3D thumbnails · Two-way drag-and-drop · Expressive spring physics*
 
-![GNOME Shell 51](https://img.shields.io/badge/GNOME_Shell-51-4A86CF?style=flat-square&logo=gnome&logoColor=white)
-![Wayland](https://img.shields.io/badge/Display-Wayland-FFBC00?style=flat-square)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict_ESM-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Zero Config](https://img.shields.io/badge/Config-Zero--Config-2EA043?style=flat-square)
-[![License GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+![GNOME Shell 51](https://img.shields.io/badge/GNOME_Shell-51-4A86CF?style=flat-square&logo=gnome&logoColor=white) ![Wayland](https://img.shields.io/badge/Display-Wayland-FFBC00?style=flat-square) ![TypeScript](https://img.shields.io/badge/TypeScript-Strict_ESM-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Zero Config](https://img.shields.io/badge/Config-Zero--Config-2EA043?style=flat-square) [![License GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 
-<p>
-  <a href="#-preview">Preview</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-interactions--controls">Controls</a> •
-  <a href="#-installation">Installation</a> •
-  <a href="#%EF%B8%8F-development">Development</a> •
-  <a href="#-architecture">Architecture</a>
-</p>
-
-</div>
+[Preview](#-preview) · [Features](#-features) · [Controls](#-interactions--controls) · [Installation](#-installation) · [Development](#%EF%B8%8F-development) · [Architecture](#-architecture)
 
 ---
 
 ## 📸 Preview
 
-<div align="center">
-
 ![Klectr Stage Manager running on GNOME Shell 51](docs/screenshot.jpg)
 
-<sub><em>Active app framed center-right with live 3D tilted, GPU-rounded stage cards docked cleanly on the left.</em></sub>
-
-</div>
+*Active app framed center-right with live 3D tilted, GPU-rounded stage cards docked cleanly on the left.*
 
 ---
 
@@ -97,8 +78,7 @@ Written in **strict TypeScript** against `@girs/gnome-shell@51` and compiled dir
 | `bun run pack` | Build and package `stage-manager@klectr.dev.shell-extension.zip` via `gnome-extensions pack` |
 | `bun run install:ext` | Build and symlink `stage-manager@klectr.dev` into `~/.local/share/gnome-shell/extensions/` |
 
-<details>
-<summary><b>🧪 Safe Testing in a Nested Wayland Session</b></summary>
+### 🧪 Safe Testing in a Nested Wayland Session
 
 Requires `dbus-daemon` and `mutter-devkit`:
 
@@ -112,8 +92,6 @@ Inside the nested GNOME Shell window, open a terminal and run:
 ```bash
 gnome-extensions enable stage-manager@klectr.dev
 ```
-
-</details>
 
 ---
 
@@ -149,6 +127,4 @@ gnome-extensions enable stage-manager@klectr.dev
 
 Distributed under the **GNU General Public License v3.0 or later**. See [LICENSE](./LICENSE) for details.
 
-<div align="center">
-  <sub>Built with TypeScript &amp; Clutter for GNOME Shell 51 · UUID <code>stage-manager@klectr.dev</code></sub>
-</div>
+*Built with TypeScript & Clutter for GNOME Shell 51 · UUID `stage-manager@klectr.dev`*
