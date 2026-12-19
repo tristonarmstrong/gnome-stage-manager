@@ -5,15 +5,11 @@
 **Zero-config, stage-based window management for GNOME Shell 51.**
 *Live GPU-rounded 3D thumbnails · Two-way drag-and-drop · Expressive spring physics*
 
-<p>
-  <img src="https://img.shields.io/badge/GNOME_Shell-51-4A86CF?style=flat-square&logo=gnome&logoColor=white" alt="GNOME Shell 51" />
-  <img src="https://img.shields.io/badge/Display-Wayland-FFBC00?style=flat-square" alt="Wayland" />
-  <img src="https://img.shields.io/badge/TypeScript-Strict_ESM-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Config-Zero--Config-2EA043?style=flat-square" alt="Zero Config" />
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square" alt="License GPL-3.0-or-later" />
-  </a>
-</p>
+![GNOME Shell 51](https://img.shields.io/badge/GNOME_Shell-51-4A86CF?style=flat-square&logo=gnome&logoColor=white)
+![Wayland](https://img.shields.io/badge/Display-Wayland-FFBC00?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-Strict_ESM-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Zero Config](https://img.shields.io/badge/Config-Zero--Config-2EA043?style=flat-square)
+[![License GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 
 <p>
   <a href="#-preview">Preview</a> •
@@ -31,9 +27,11 @@
 ## 📸 Preview
 
 <div align="center">
-  <img src="./docs/screenshot.jpg" alt="Klectr Stage Manager running on GNOME Shell 51" width="92%" />
-  <br />
-  <sub><em>Active app framed center-right with live 3D tilted, GPU-rounded stage cards docked cleanly on the left.</em></sub>
+
+![Klectr Stage Manager running on GNOME Shell 51](docs/screenshot.jpg)
+
+<sub><em>Active app framed center-right with live 3D tilted, GPU-rounded stage cards docked cleanly on the left.</em></sub>
+
 </div>
 
 ---
