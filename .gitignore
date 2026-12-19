@@ -1,3 +1,4 @@
 node_modules/
+stage-manager@klectr.dev/
 stage-manager@local/
 *.shell-extension.zip

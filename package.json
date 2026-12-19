@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "macOS Stage Manager-style GNOME Shell extension written in TypeScript",
+  "license": "GPL-3.0-or-later",
+  "description": "Stage-based window manager extension for GNOME Shell 51 written in TypeScript",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc && cp assets/metadata.json assets/stylesheet.css stage-manager@local/",
-    "pack": "bun run build && gnome-extensions pack stage-manager@local --extra-source=stageModel.js --extra-source=stripView.js --extra-source=roundedClipEffect.js --extra-source=motion.js --force --out-dir .",
+    "build": "tsc && cp assets/metadata.json assets/stylesheet.css LICENSE stage-manager@klectr.dev/",
+    "pack": "bun run build && gnome-extensions pack stage-manager@klectr.dev --extra-source=stageModel.js --extra-source=stripView.js --extra-source=roundedClipEffect.js --extra-source=motion.js --extra-source=LICENSE --force --out-dir .",
     "install:ext": "bun run build && ./install.sh"
   },
   "devDependencies": {

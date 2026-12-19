@@ -5,7 +5,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2022"],
     "rootDir": "./src",
-    "outDir": "./stage-manager@local",
+    "outDir": "./stage-manager@klectr.dev",
     "strict": true,
     "useDefineForClassFields": false,
     "noUncheckedIndexedAccess": true,

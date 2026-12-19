@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-UUID="stage-manager@local"
+UUID="stage-manager@klectr.dev"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_DIR="${SCRIPT_DIR}/${UUID}"
 DEST_DIR="${HOME}/.local/share/gnome-shell/extensions/${UUID}"
