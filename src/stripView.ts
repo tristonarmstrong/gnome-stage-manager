@@ -1273,6 +1273,8 @@ export class StripView {
             width: viewW,
             height: viewH,
             clip_to_allocation: true,
+            minification_filter: Clutter.ScalingFilter.LINEAR,
+            magnification_filter: Clutter.ScalingFilter.LINEAR,
         });
 
         const clone = new Clutter.Clone({
@@ -1281,6 +1283,8 @@ export class StripView {
             y: -Math.round(offsetY * ratio),
             width: Math.max(1, Math.round(bufW * ratio)),
             height: Math.max(1, Math.round(bufH * ratio)),
+            minification_filter: Clutter.ScalingFilter.TRILINEAR,
+            magnification_filter: Clutter.ScalingFilter.LINEAR,
         });
 
         Shell.util_set_hidden_from_pick(clone, true);
