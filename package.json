@@ -7,7 +7,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc && cp assets/metadata.json assets/stylesheet.css stage-manager@local/",
-    "pack": "bun run build && gnome-extensions pack stage-manager@local --extra-source=stageModel.js --extra-source=stripView.js --force --out-dir .",
+    "pack": "bun run build && gnome-extensions pack stage-manager@local --extra-source=stageModel.js --extra-source=stripView.js --extra-source=roundedClipEffect.js --extra-source=motion.js --force --out-dir .",
     "install:ext": "bun run build && ./install.sh"
   },
   "devDependencies": {

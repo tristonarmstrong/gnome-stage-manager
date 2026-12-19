@@ -58,13 +58,16 @@ export default class StageManagerExtension extends Extension {
 
         this._stripView = new StripView({
             onActivateGroup: groupId => this._model?.activateGroup(groupId),
-            onMergeGroup: groupId => this._model?.mergeGroupIntoActive(groupId),
+            onMergeGroup: (groupId, dropPoint) => this._model?.mergeGroupIntoActive(groupId, dropPoint),
+            onReorderGroup: (groupId, targetIndex) => this._model?.reorderStripGroup(groupId, targetIndex),
         });
 
         this._model = new StageModel({
             onChanged: () => this._syncStrip(),
             onGeometryChanged: () => this._syncOverlap(),
             getSlotRect: groupId => this._stripView?.getSlotRect(groupId) ?? null,
+            onWindowDragUpdate: state => this._stripView?.updateWindowDrag(state),
+            getWindowDragInsertIndex: () => this._stripView?.getWindowDragInsertIndex(),
         });
 
         this._indicator = new StageManagerIndicator(checked => {
