@@ -102,6 +102,7 @@ export class StageModel {
     private readonly _windowToGroup = new Map<Meta.Window, number>();
     private readonly _managedMinimized = new Set<Meta.Window>();
     private readonly _trackedWindows = new Set<Meta.Window>();
+    private readonly _trackedActors = new Map<Meta.Window, Clutter.Actor>();
     /** Ordered list of group IDs for the left strip (top to bottom). */
     private _stripOrder: number[] = [];
 
@@ -1139,28 +1140,42 @@ export class StageModel {
         if (!this._enabled || !this._isEligibleWindow(win))
             return;
 
-        this._trackWindow(win);
-        const groupId = this._assignInitialGroup(win);
-        this._ensureWindowInStageArea(win);
+        // Defer staging by one idle tick so extensions that convert normal windows
+        // into DESKTOP/wallpaper layers during map finish mutating the window first.
+        const idleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._pendingWindowIdles.delete(idleId);
+            try {
+                if (!this._enabled || !this._isEligibleWindow(win))
+                    return GLib.SOURCE_REMOVE;
 
-        // If launched from Overview, defer stage switching until Overview finishes closing
-        // so the newly opened app never briefly appears in the left dock
-        if (Main.overview.visible) {
-            this._pendingOverviewWindow = win;
-            return;
-        }
+                this._trackWindow(win);
+                const groupId = this._assignInitialGroup(win);
+                this._ensureWindowInStageArea(win);
 
-        const ws = global.workspace_manager.get_active_workspace();
-        const primary = Main.layoutManager.primaryIndex;
-        if (ws && !win.minimized &&
-            this._isWindowOnWorkspaceAndPrimary(win, ws, primary) &&
-            groupId !== this._activeGroupId) {
-            this.activateGroup(groupId, win);
-            return;
-        }
+                // If launched from Overview, defer stage switching until Overview finishes closing
+                // so the newly opened app never briefly appears in the left dock
+                if (Main.overview.visible) {
+                    this._pendingOverviewWindow = win;
+                    return GLib.SOURCE_REMOVE;
+                }
 
-        this._scheduleRefresh();
-        this._scheduleGeometryUpdate();
+                const ws = global.workspace_manager.get_active_workspace();
+                const primary = Main.layoutManager.primaryIndex;
+                if (ws && !win.minimized &&
+                    this._isWindowOnWorkspaceAndPrimary(win, ws, primary) &&
+                    groupId !== this._activeGroupId) {
+                    this.activateGroup(groupId, win);
+                    return GLib.SOURCE_REMOVE;
+                }
+
+                this._scheduleRefresh();
+                this._scheduleGeometryUpdate();
+            } catch {
+                // Window may have been destroyed or turned into a background layer before idle ran
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+        this._pendingWindowIdles.add(idleId);
     }
 
     private _onOverviewHidden(): void {
@@ -1252,6 +1267,9 @@ export class StageModel {
         win.connectObject(
             'unmanaged', () => this._onWindowUnmanaged(win),
             'notify::minimized', () => this._onWindowMinimizedChanged(win),
+            'notify::window-type', () => this._onWindowEligibilityChanged(win),
+            'notify::skip-taskbar', () => this._onWindowEligibilityChanged(win),
+            'notify::on-all-workspaces', () => this._onWindowEligibilityChanged(win),
             'position-changed', () => {
                 if (this._activeDrag?.win === win)
                     this._onDraggedWindowMoved();
@@ -1263,11 +1281,30 @@ export class StageModel {
             'workspace-changed', () => this._scheduleRefresh(),
             this
         );
+
+        const actor = win.get_compositor_private() as Clutter.Actor | null;
+        if (actor) {
+            this._trackedActors.set(win, actor);
+            actor.connectObject(
+                'parent-set', () => this._onWindowEligibilityChanged(win),
+                this
+            );
+        }
     }
 
     private _untrackWindow(win: Meta.Window): void {
         if (!this._trackedWindows.has(win))
             return;
+
+        const actor = this._trackedActors.get(win);
+        if (actor) {
+            this._trackedActors.delete(win);
+            try {
+                actor.disconnectObject(this);
+            } catch {
+                // Actor may already be finalized
+            }
+        }
 
         try {
             win.disconnectObject(this);
@@ -1277,7 +1314,16 @@ export class StageModel {
         this._trackedWindows.delete(win);
     }
 
-    private _onWindowUnmanaged(win: Meta.Window): void {
+    private _onWindowEligibilityChanged(win: Meta.Window): void {
+        if (!this._enabled || this._isEligibleWindow(win))
+            return;
+
+        this._evictWindow(win);
+        this._scheduleRefresh();
+        this._scheduleGeometryUpdate();
+    }
+
+    private _evictWindow(win: Meta.Window): void {
         if (this._activeDrag?.win === win)
             this._resetActiveDrag({animate: false});
         if (this._pendingOverviewWindow === win)
@@ -1301,7 +1347,10 @@ export class StageModel {
                 }
             }
         }
+    }
 
+    private _onWindowUnmanaged(win: Meta.Window): void {
+        this._evictWindow(win);
         this._scheduleRefresh();
         this._scheduleGeometryUpdate();
     }
@@ -1395,14 +1444,27 @@ export class StageModel {
             return false;
         if (win.window_type !== Meta.WindowType.NORMAL)
             return false;
-        if (win.skip_taskbar)
+        if (win.skip_taskbar || win.is_skip_taskbar())
             return false;
         if (win.is_override_redirect())
             return false;
         if (win.get_transient_for())
             return false;
-        if (!win.get_compositor_private())
+        if (win.is_attached_dialog())
             return false;
+        if (win.is_always_on_all_workspaces())
+            return false;
+
+        const actor = win.get_compositor_private() as Meta.WindowActor | null;
+        if (!actor)
+            return false;
+
+        // Live-wallpaper, desktop-icon, and overlay extensions often reparent their
+        // renderer window out of the normal window stack (e.g. into _backgroundGroup).
+        const parent = actor.get_parent();
+        if (parent && parent !== global.window_group && parent !== global.top_window_group)
+            return false;
+
         return true;
     }
 
@@ -1419,10 +1481,15 @@ export class StageModel {
     }
 
     private _pruneInvalidWindows(): void {
-        for (const [groupId, group] of this._groups.entries()) {
+        for (const [groupId, group] of Array.from(this._groups.entries())) {
             group.windows = group.windows.filter(w => {
-                const valid = w.get_compositor_private() !== null;
+                const valid = this._isEligibleWindow(w);
                 if (!valid) {
+                    if (this._activeDrag?.win === w)
+                        this._resetActiveDrag({animate: false});
+                    if (this._pendingOverviewWindow === w)
+                        this._pendingOverviewWindow = null;
+                    this._untrackWindow(w);
                     this._windowToGroup.delete(w);
                     this._managedMinimized.delete(w);
                 }
