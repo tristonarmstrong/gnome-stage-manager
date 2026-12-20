@@ -286,11 +286,21 @@ export class StageModel {
         const now = global.get_current_time();
         const previousActiveId = this._activeGroupId;
         const incomingSlotRect = !dropPoint ? this._getSlotRect(groupId) : null;
+        const clickedStripIdx = this._stripOrder.indexOf(groupId);
+        const swapInPlace =
+            previousActiveId !== null &&
+            previousActiveId !== groupId &&
+            this._groups.has(previousActiveId) &&
+            clickedStripIdx !== -1;
 
         // Minimize all other groups on this workspace & primary monitor
         for (const group of this._groups.values()) {
             if (group.id === groupId)
                 continue;
+
+            const animSlotGroupId = (swapInPlace && group.id === previousActiveId)
+                ? groupId
+                : group.id;
 
             for (const win of group.windows) {
                 if (!this._isWindowOnWorkspaceAndPrimary(win, ws, primary))
@@ -299,16 +309,28 @@ export class StageModel {
                     const outActor = win.get_compositor_private() as Meta.WindowActor | null;
                     if (outActor)
                         this._resetWindowActorTransformsImmediate(outActor);
-                    this._applySlotGeometry(win, group.id);
+                    this._applySlotGeometry(win, animSlotGroupId);
                     this._managedMinimized.add(win);
                     win.minimize();
                 }
             }
         }
 
-        // Place the outgoing active stage at the top of the strip order
-        if (previousActiveId !== null && previousActiveId !== groupId && this._groups.has(previousActiveId))
-            this._placeInStripOrder(previousActiveId, 0);
+        // Swap the outgoing active stage directly into the clicked card's dock slot
+        // (or place it at the top when activating a newly opened / unlisted app)
+        if (previousActiveId !== null && previousActiveId !== groupId && this._groups.has(previousActiveId)) {
+            const prevIdx = this._stripOrder.indexOf(previousActiveId);
+            if (prevIdx !== -1)
+                this._stripOrder.splice(prevIdx, 1);
+
+            const slotIdx = this._stripOrder.indexOf(groupId);
+            if (slotIdx !== -1)
+                this._stripOrder[slotIdx] = previousActiveId;
+            else
+                this._stripOrder.unshift(previousActiveId);
+        } else {
+            this._stripOrder = this._stripOrder.filter(id => id !== groupId);
+        }
 
         // Bring target group windows onto the stage
         this._activeGroupId = groupId;
