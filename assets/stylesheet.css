@@ -10,29 +10,42 @@
     border: none;
 }
 
-.stage-manager-thumb-frame {
-    padding: 0;
-    background-color: transparent;
-    border-radius: 10px;
-    border: none;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
-}
-
-.stage-manager-card:hover .stage-manager-thumb-frame {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.54);
-}
-
+.stage-manager-thumb-frame,
 .stage-manager-thumb-stack {
     padding: 0;
     background-color: transparent;
     border: none;
 }
 
+/* Layer 1 (Refactoring UI / Tailwind): softer key elevation shadow (plate is inset for negative spread) */
+.stage-manager-shadow-key {
+    background-color: transparent;
+    border-radius: 9px;
+    box-shadow: 0 6px 12px 0 rgba(0, 0, 0, 0.24);
+    transition-duration: 160ms;
+}
+
+.stage-manager-card:hover .stage-manager-shadow-key {
+    box-shadow: 0 9px 16px 0 rgba(0, 0, 0, 0.30);
+}
+
+/* Layer 2 (Refactoring UI / Tailwind): tight contact / ambient shadow grounding the card edge */
+.stage-manager-shadow-tight {
+    background-color: transparent;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.36);
+    transition-duration: 160ms;
+}
+
+.stage-manager-card:hover .stage-manager-shadow-tight {
+    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.42);
+}
+
 .stage-manager-drag-window {
     padding: 0;
     background-color: transparent;
     border-radius: 12px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 14px 28px 0 rgba(0, 0, 0, 0.34);
 }
 
 .stage-manager-app-badge {

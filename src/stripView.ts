@@ -634,7 +634,7 @@ export class StripView {
 
         const stageW = cardW;
         const stageH = cardH;
-        const previewStage = new Clutter.Actor({
+        const previewStage = new St.Widget({
             width: stageW,
             height: stageH,
         });
@@ -651,8 +651,19 @@ export class StripView {
                     borderWidth
                 );
                 if (backResult) {
+                    const backX = Math.round(stageW - backResult.actor.width);
+                    const backY = 0;
                     backClipEffect = backResult.effect;
-                    backResult.actor.set_position(Math.round(stageW - backResult.actor.width), 0);
+                    this._addDualShadow(
+                        previewStage,
+                        backX,
+                        backY,
+                        backResult.actor.width,
+                        backResult.actor.height,
+                        scale,
+                        180
+                    );
+                    backResult.actor.set_position(backX, backY);
                     backResult.actor.opacity = 215;
                     previewStage.add_child(backResult.actor);
                 }
@@ -662,6 +673,14 @@ export class StripView {
         if (frontThumb) {
             const posX = isMulti ? 0 : Math.round((stageW - frontThumb.width) * 0.5);
             const posY = isMulti ? Math.round(stageH - frontThumb.height) : Math.round((stageH - frontThumb.height) * 0.5);
+            this._addDualShadow(
+                previewStage,
+                posX,
+                posY,
+                frontThumb.width,
+                frontThumb.height,
+                scale
+            );
             frontThumb.set_position(posX, posY);
             previewStage.add_child(frontThumb);
         }
@@ -1311,6 +1330,54 @@ export class StripView {
         const effect = new RoundedClipEffect(cornerRadius, borderWidth, 0.24);
         viewport.add_effect(effect);
         return {actor: viewport, effect};
+    }
+
+    /**
+     * Adds a two-layer Tailwind / Refactoring UI shadow (recessed soft key shadow + tight contact shadow)
+     * sized to the thumbnail's exact visible SDF bounds (`aaPad = 2` px inset).
+     * GNOME Shell St only supports one box-shadow per widget and forbids negative spread,
+     * so the key shadow plate is inset slightly to emulate negative spread cleanly.
+     */
+    private _addDualShadow(
+        parent: St.Widget,
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+        scale: number,
+        opacity = 255
+    ): void {
+        const aaPad = 2;
+        const baseX = x + aaPad;
+        const baseY = y + aaPad;
+        const baseW = Math.max(4, width - aaPad * 2);
+        const baseH = Math.max(4, height - aaPad * 2);
+
+        const insetX = Math.min(Math.round(3 * scale), Math.floor(Math.max(0, baseW - 4) / 2));
+        const insetTop = Math.min(Math.round(2 * scale), Math.floor(Math.max(0, baseH - 4) / 2));
+        const insetBottom = Math.min(Math.round(1 * scale), Math.max(0, baseH - 4 - insetTop));
+
+        const keyShadow = new St.Widget({
+            style_class: 'stage-manager-shadow-key',
+            x: baseX + insetX,
+            y: baseY + insetTop,
+            width: Math.max(4, baseW - insetX * 2),
+            height: Math.max(4, baseH - insetTop - insetBottom),
+            opacity,
+        });
+        const tightShadow = new St.Widget({
+            style_class: 'stage-manager-shadow-tight',
+            x: baseX,
+            y: baseY,
+            width: baseW,
+            height: baseH,
+            opacity,
+        });
+
+        Shell.util_set_hidden_from_pick(keyShadow, true);
+        Shell.util_set_hidden_from_pick(tightShadow, true);
+        parent.add_child(keyShadow);
+        parent.add_child(tightShadow);
     }
 
     private _onPointerHoverChanged(): void {
